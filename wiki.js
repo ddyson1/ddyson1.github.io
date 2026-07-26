@@ -200,6 +200,103 @@
     window.addEventListener("resize", placeInfobox);
   }
 
+  // Appearance panel — Text size, reading width, and colour theme, in the
+  // style of the real Wikipedia "Appearance" menu. Choices persist in
+  // localStorage; the head script applies them before first paint to avoid a
+  // flash. "Automatic" follows the operating-system colour scheme.
+  (function () {
+    var store = {
+      get: function (k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } },
+      set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    };
+    var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    var docEl = document.documentElement;
+
+    function applyTheme(choice) {
+      var dark = choice === "dark" || (choice === "automatic" && mq && mq.matches);
+      docEl.setAttribute("data-theme", dark ? "dark" : "light");
+      docEl.setAttribute("data-theme-choice", choice);
+    }
+
+    var GROUPS = [
+      { key: "dd-text", attr: "data-text", label: "Text",
+        options: [["small", "Small"], ["standard", "Standard"], ["large", "Large"]], def: "standard" },
+      { key: "dd-width", attr: "data-width", label: "Width",
+        options: [["standard", "Standard"], ["wide", "Wide"]], def: "wide" },
+      { key: "dd-theme", attr: null, label: "Color",
+        options: [["automatic", "Automatic"], ["light", "Light"], ["dark", "Dark"]], def: "automatic" }
+    ];
+
+    var panel = document.createElement("div");
+    panel.id = "appearance";
+    var collapsed = store.get("dd-appearance", "collapsed") === "collapsed";
+    if (collapsed) panel.className = "collapsed";
+
+    var head = document.createElement("div");
+    head.className = "appearance-head";
+    var htitle = document.createElement("span");
+    htitle.textContent = "Appearance";
+    var toggle = document.createElement("a");
+    toggle.className = "appearance-toggle";
+    toggle.href = "#";
+    toggle.textContent = collapsed ? "show" : "hide";
+    head.appendChild(htitle);
+    head.appendChild(toggle);
+    panel.appendChild(head);
+
+    var body = document.createElement("div");
+    body.className = "appearance-body";
+
+    GROUPS.forEach(function (g) {
+      var current = store.get(g.key, g.def);
+      var group = document.createElement("div");
+      group.className = "app-group";
+      var lab = document.createElement("div");
+      lab.className = "app-label";
+      lab.textContent = g.label;
+      group.appendChild(lab);
+
+      g.options.forEach(function (opt) {
+        var val = opt[0], text = opt[1];
+        var label = document.createElement("label");
+        var radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = g.key;
+        radio.value = val;
+        if (val === current) radio.checked = true;
+        radio.addEventListener("change", function () {
+          store.set(g.key, val);
+          if (g.attr) docEl.setAttribute(g.attr, val);
+          else applyTheme(val);
+        });
+        label.appendChild(radio);
+        label.appendChild(document.createTextNode(text));
+        group.appendChild(label);
+      });
+      body.appendChild(group);
+    });
+    panel.appendChild(body);
+
+    toggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      var isCollapsed = panel.className.indexOf("collapsed") !== -1;
+      panel.className = isCollapsed ? "" : "collapsed";
+      toggle.textContent = isCollapsed ? "hide" : "show";
+      store.set("dd-appearance", isCollapsed ? "expanded" : "collapsed");
+    });
+
+    // Track the OS theme while "Automatic" is selected.
+    if (mq) {
+      var onChange = function () {
+        if (store.get("dd-theme", "automatic") === "automatic") applyTheme("automatic");
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+
+    document.body.appendChild(panel);
+  })();
+
   // 404 / missing-article page: fill in the searched-for title.
   var missing = document.getElementById("missing-title");
   if (missing) {
