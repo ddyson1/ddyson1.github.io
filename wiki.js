@@ -7,10 +7,14 @@
       aliases: ["devin", "dyson", "devin dyson", "main page", "bio", "founder"] },
     { title: "Moodlog", url: "wiki/moodlog.html", desc: "AI-powered journaling company",
       aliases: ["moodlog llc", "mood log", "journaling", "journal", "founder"] },
+    { title: "Stick With Me", url: "wiki/stick-with-me.html", desc: "Anonymous peer-support website",
+      aliases: ["stick with me", "support", "notes", "encouragement", "wall"] },
     { title: "MiG", url: "wiki/mig.html", desc: "Speed-reading vocabulary trainer for Russian",
       aliases: ["mig", "russian", "vocabulary", "language"] },
     { title: "Plotflow", url: "wiki/plotflow.html", desc: "Independent pen-plotter studio",
       aliases: ["plot flow", "pen plotter", "plotter", "founder"] },
+    { title: "Expressions of Emptiness", url: "wiki/expressions-of-emptiness.html", desc: "Creative-writing project",
+      aliases: ["expressions of emptiness", "emptiness", "poetry", "writing", "verse"] },
     { title: "worldView", url: "wiki/worldview.html", desc: "Morning dashboard for global markets",
       aliases: ["world view", "dashboard", "markets"] }
   ];
